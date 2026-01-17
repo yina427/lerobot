@@ -140,7 +140,7 @@ import time
 from dataclasses import asdict
 from pprint import pformat
 
-import rerun as rr
+# import rerun as rr
 
 # from safetensors.torch import load_file, save_file
 from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
@@ -386,20 +386,20 @@ def _init_rerun(control_config: ControlConfig, session_name: str = "lerobot_cont
         os.environ["RERUN_FLUSH_NUM_BYTES"] = batch_size
 
         # Initialize Rerun based on configuration
-        rr.init(session_name)
-        if isinstance(control_config, RemoteRobotConfig):
-            viewer_ip = control_config.viewer_ip
-            viewer_port = control_config.viewer_port
-            if not viewer_ip or not viewer_port:
-                raise ValueError(
-                    "Viewer IP & Port are required for remote config. Set via config file/CLI or disable control_config.display_data."
-                )
-            logging.info(f"Connecting to viewer at {viewer_ip}:{viewer_port}")
-            rr.connect_tcp(f"{viewer_ip}:{viewer_port}")
-        else:
-            # Get memory limit for rerun viewer parameters
-            memory_limit = os.getenv("LEROBOT_RERUN_MEMORY_LIMIT", "10%")
-            rr.spawn(memory_limit=memory_limit)
+        # rr.init(session_name)
+        # if isinstance(control_config, RemoteRobotConfig):
+        #     viewer_ip = control_config.viewer_ip
+        #     viewer_port = control_config.viewer_port
+        #     if not viewer_ip or not viewer_port:
+        #         raise ValueError(
+        #             "Viewer IP & Port are required for remote config. Set via config file/CLI or disable control_config.display_data."
+        #         )
+        #     logging.info(f"Connecting to viewer at {viewer_ip}:{viewer_port}")
+        #     rr.connect_tcp(f"{viewer_ip}:{viewer_port}")
+        # else:
+        #     # Get memory limit for rerun viewer parameters
+        #     memory_limit = os.getenv("LEROBOT_RERUN_MEMORY_LIMIT", "10%")
+        #     rr.spawn(memory_limit=memory_limit)
 
 
 @parser.wrap()

@@ -69,7 +69,7 @@ from pathlib import Path
 from typing import Iterator
 
 import numpy as np
-import rerun as rr
+# import rerun as rr
 import torch
 import torch.utils.data
 import tqdm
@@ -132,64 +132,64 @@ def visualize_dataset(
         raise ValueError(mode)
 
     spawn_local_viewer = mode == "local" and not save
-    rr.init(f"{repo_id}/episode_{episode_index}", spawn=spawn_local_viewer)
+    # rr.init(f"{repo_id}/episode_{episode_index}", spawn=spawn_local_viewer)
 
     # Manually call python garbage collector after `rr.init` to avoid hanging in a blocking flush
     # when iterating on a dataloader with `num_workers` > 0
     # TODO(rcadene): remove `gc.collect` when rerun version 0.16 is out, which includes a fix
     gc.collect()
 
-    if mode == "distant":
-        rr.serve(open_browser=False, web_port=web_port, ws_port=ws_port)
+    # if mode == "distant":
+    #     rr.serve(open_browser=False, web_port=web_port, ws_port=ws_port)
 
     logging.info("Logging to Rerun")
 
-    for batch in tqdm.tqdm(dataloader, total=len(dataloader)):
-        # iterate over the batch
-        for i in range(len(batch["index"])):
-            rr.set_time_sequence("frame_index", batch["frame_index"][i].item())
-            rr.set_time_seconds("timestamp", batch["timestamp"][i].item())
+    # for batch in tqdm.tqdm(dataloader, total=len(dataloader)):
+    #     # iterate over the batch
+    #     for i in range(len(batch["index"])):
+    #         rr.set_time_sequence("frame_index", batch["frame_index"][i].item())
+    #         rr.set_time_seconds("timestamp", batch["timestamp"][i].item())
 
-            # display each camera image
-            for key in dataset.meta.camera_keys:
-                # TODO(rcadene): add `.compress()`? is it lossless?
-                rr.log(key, rr.Image(to_hwc_uint8_numpy(batch[key][i])))
+    #         # display each camera image
+    #         for key in dataset.meta.camera_keys:
+    #             # TODO(rcadene): add `.compress()`? is it lossless?
+    #             rr.log(key, rr.Image(to_hwc_uint8_numpy(batch[key][i])))
 
-            # display each dimension of action space (e.g. actuators command)
-            if "action" in batch:
-                for dim_idx, val in enumerate(batch["action"][i]):
-                    rr.log(f"action/{dim_idx}", rr.Scalar(val.item()))
+    #         # display each dimension of action space (e.g. actuators command)
+    #         if "action" in batch:
+    #             for dim_idx, val in enumerate(batch["action"][i]):
+    #                 rr.log(f"action/{dim_idx}", rr.Scalar(val.item()))
 
-            # display each dimension of observed state space (e.g. agent position in joint space)
-            if "observation.state" in batch:
-                for dim_idx, val in enumerate(batch["observation.state"][i]):
-                    rr.log(f"state/{dim_idx}", rr.Scalar(val.item()))
+    #         # display each dimension of observed state space (e.g. agent position in joint space)
+    #         if "observation.state" in batch:
+    #             for dim_idx, val in enumerate(batch["observation.state"][i]):
+    #                 rr.log(f"state/{dim_idx}", rr.Scalar(val.item()))
 
-            if "next.done" in batch:
-                rr.log("next.done", rr.Scalar(batch["next.done"][i].item()))
+    #         if "next.done" in batch:
+    #             rr.log("next.done", rr.Scalar(batch["next.done"][i].item()))
 
-            if "next.reward" in batch:
-                rr.log("next.reward", rr.Scalar(batch["next.reward"][i].item()))
+    #         if "next.reward" in batch:
+    #             rr.log("next.reward", rr.Scalar(batch["next.reward"][i].item()))
 
-            if "next.success" in batch:
-                rr.log("next.success", rr.Scalar(batch["next.success"][i].item()))
+    #         if "next.success" in batch:
+    #             rr.log("next.success", rr.Scalar(batch["next.success"][i].item()))
 
-    if mode == "local" and save:
-        # save .rrd locally
-        output_dir = Path(output_dir)
-        output_dir.mkdir(parents=True, exist_ok=True)
-        repo_id_str = repo_id.replace("/", "_")
-        rrd_path = output_dir / f"{repo_id_str}_episode_{episode_index}.rrd"
-        rr.save(rrd_path)
-        return rrd_path
+    # if mode == "local" and save:
+    #     # save .rrd locally
+    #     output_dir = Path(output_dir)
+    #     output_dir.mkdir(parents=True, exist_ok=True)
+    #     repo_id_str = repo_id.replace("/", "_")
+    #     rrd_path = output_dir / f"{repo_id_str}_episode_{episode_index}.rrd"
+    #     rr.save(rrd_path)
+    #     return rrd_path
 
-    elif mode == "distant":
-        # stop the process from exiting since it is serving the websocket connection
-        try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            print("Ctrl-C received. Exiting.")
+    # elif mode == "distant":
+    #     # stop the process from exiting since it is serving the websocket connection
+    #     try:
+    #         while True:
+    #             time.sleep(1)
+    #     except KeyboardInterrupt:
+    #         print("Ctrl-C received. Exiting.")
 
 
 def main():

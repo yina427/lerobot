@@ -24,7 +24,7 @@ from contextlib import nullcontext
 from copy import copy
 from functools import cache
 
-import rerun as rr
+# import rerun as rr
 import torch
 from deepdiff import DeepDiff
 from termcolor import colored
@@ -265,16 +265,16 @@ def control_loop(
             frame = {**observation, **action, "task": single_task}
             dataset.add_frame(frame)
 
-        # TODO(Steven): This should be more general (for RemoteRobot instead of checking the name, but anyways it will change soon)
-        if (display_data and not is_headless()) or (display_data and robot.robot_type.startswith("lekiwi")):
-            if action is not None:
-                for k, v in action.items():
-                    for i, vv in enumerate(v):
-                        rr.log(f"sent_{k}_{i}", rr.Scalar(vv.numpy()))
+        # # TODO(Steven): This should be more general (for RemoteRobot instead of checking the name, but anyways it will change soon)
+        # if (display_data and not is_headless()) or (display_data and robot.robot_type.startswith("lekiwi")):
+        #     if action is not None:
+        #         for k, v in action.items():
+        #             for i, vv in enumerate(v):
+        #                 rr.log(f"sent_{k}_{i}", rr.Scalar(vv.numpy()))
 
-            image_keys = [key for key in observation if "image" in key]
-            for key in image_keys:
-                rr.log(key, rr.Image(observation[key].numpy()), static=True)
+        #     image_keys = [key for key in observation if "image" in key]
+        #     for key in image_keys:
+        #         rr.log(key, rr.Image(observation[key].numpy()), static=True)
 
         if fps is not None:
             dt_s = time.perf_counter() - start_loop_t

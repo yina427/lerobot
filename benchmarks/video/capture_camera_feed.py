@@ -22,47 +22,47 @@ import time
 from pathlib import Path
 
 import cv2
-import rerun as rr
+# import rerun as rr
 
 # see https://rerun.io/docs/howto/visualization/limit-ram
 RERUN_MEMORY_LIMIT = os.getenv("LEROBOT_RERUN_MEMORY_LIMIT", "5%")
 
 
-def display_and_save_video_stream(output_dir: Path, fps: int, width: int, height: int, duration: int):
-    rr.init("lerobot_capture_camera_feed")
-    rr.spawn(memory_limit=RERUN_MEMORY_LIMIT)
+# def display_and_save_video_stream(output_dir: Path, fps: int, width: int, height: int, duration: int):
+#     rr.init("lerobot_capture_camera_feed")
+#     rr.spawn(memory_limit=RERUN_MEMORY_LIMIT)
 
-    now = dt.datetime.now()
-    capture_dir = output_dir / f"{now:%Y-%m-%d}" / f"{now:%H-%M-%S}"
-    if not capture_dir.exists():
-        capture_dir.mkdir(parents=True, exist_ok=True)
+#     now = dt.datetime.now()
+#     capture_dir = output_dir / f"{now:%Y-%m-%d}" / f"{now:%H-%M-%S}"
+#     if not capture_dir.exists():
+#         capture_dir.mkdir(parents=True, exist_ok=True)
 
-    # Opens the default webcam
-    cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        print("Error: Could not open video stream.")
-        return
+#     # Opens the default webcam
+#     cap = cv2.VideoCapture(0)
+#     if not cap.isOpened():
+#         print("Error: Could not open video stream.")
+#         return
 
-    cap.set(cv2.CAP_PROP_FPS, fps)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+#     cap.set(cv2.CAP_PROP_FPS, fps)
+#     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+#     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
 
-    frame_index = 0
-    start_time = time.time()
-    while time.time() - start_time < duration:
-        ret, frame = cap.read()
+#     frame_index = 0
+#     start_time = time.time()
+#     while time.time() - start_time < duration:
+#         ret, frame = cap.read()
 
-        if not ret:
-            print("Error: Could not read frame.")
-            break
-        rr.log("video/stream", rr.Image(frame.numpy()), static=True)
-        cv2.imwrite(str(capture_dir / f"frame_{frame_index:06d}.png"), frame)
-        frame_index += 1
+#         if not ret:
+#             print("Error: Could not read frame.")
+#             break
+#         rr.log("video/stream", rr.Image(frame.numpy()), static=True)
+#         cv2.imwrite(str(capture_dir / f"frame_{frame_index:06d}.png"), frame)
+#         frame_index += 1
 
-    # Release the capture
-    cap.release()
+#     # Release the capture
+#     cap.release()
 
-    # TODO(Steven): Add a graceful shutdown via a close() method for the Viewer context, though not currently supported in the Rerun API.
+#     # TODO(Steven): Add a graceful shutdown via a close() method for the Viewer context, though not currently supported in the Rerun API.
 
 
 if __name__ == "__main__":
